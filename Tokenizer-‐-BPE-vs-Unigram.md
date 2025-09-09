@@ -1,114 +1,91 @@
-### 1\. Strategia BPE (Byte-Pair Encoding)
+### 1. BPE Strategy (Byte-Pair Encoding)
 
--   **Idee de bază**: pornește de la caractere individuale și face **îmbinări succesive** ale celor mai frecvente perechi.
-    
--   Ex.:
-    
-    -   Corpus inițial: `c o p i l u l u i`
-        
-    -   Dacă `lu` apare des → îl fuzionează în `lu`.
-        
-    -   Dacă `copi` apare des → îl fuzionează în `copi`.
-        
--   La final obții un vocabular de sub-cuvinte.
-    
--   **Proprietăți**:
-    
-    -   Greedy → alege mereu cele mai frecvente perechi, fără să refacă deciziile.
-        
-    -   Rezultatul e **determinist**: fiecare cuvânt are o singură segmentare.
-        
-    -   Avantaj: produce tokeni mari pentru cuvinte frecvente → secvențe mai scurte.
-        
-    -   Dezavantaj: pentru limbi cu multe flexiuni (Română), poate tăia radical un cuvânt necunoscut în bucăți mici și inconsecvente.
-        
+* **Basic idea**: starts from individual characters and makes **successive merges** of the most frequent pairs.
 
-* * *
+* Example:
 
-### 2\. Strategia Unigram
+  * Initial corpus: `c o p i l u l u i`
+  * If `lu` appears often → merge it into `lu`.
+  * If `copi` appears often → merge it into `copi`.
 
--   **Idee de bază**: pornește de la un vocab mare de candidate sub-cuvinte și antrenează un **model probabilistic**.
-    
--   La fiecare pas elimină tokenii care aduc puțină probabilitate și păstrează doar subsetul optim.
-    
--   La segmentare: un cuvânt poate fi descompus în **mai multe moduri posibile**, iar algoritmul alege segmentarea cu probabilitate maximă.
-    
--   Ex.:
-    
-    -   `copilului` poate fi:
-        
-        -   `copil` + `ului`
-            
-        -   `co` + `pilului`
-            
-    -   Modelul alege varianta care explică mai bine datele.
-        
--   **Proprietăți**:
-    
-    -   Nu e greedy, folosește un criteriu probabilistic.
-        
-    -   Suportă **regularizare** (alege segmentări alternative în timpul antrenării → mai robust).
-        
-    -   Generalizează mai bine la forme rare/nevăzute.
-        
+* In the end you get a subword vocabulary.
 
-* * *
+* **Properties**:
 
-## 3\. De ce Unigram e benefic pe Română
+  * Greedy → always merges the most frequent pairs without revisiting decisions.
+  * The result is **deterministic**: each word has a single segmentation.
+  * Advantage: produces larger tokens for frequent words → shorter sequences.
+  * Disadvantage: for languages with many inflections (Romanian), it may split an unknown word into small and inconsistent pieces.
 
-Româna = limbă **flexionară** → multe terminații și forme derivate:
+---
 
--   `copil` → `copilul`, `copilului`, `copiilor`, `copiii`.
-    
--   `merge` → `merg`, `mergem`, `mergeți`, `mergeam`, `mergeasem`.
-    
+### 2. Unigram Strategy
+
+* **Basic idea**: starts from a large vocabulary of candidate subwords and trains a **probabilistic model**.
+
+* At each step it eliminates tokens that contribute little probability and keeps only the optimal subset.
+
+* During segmentation: a word can be broken down in **several possible ways**, and the algorithm chooses the segmentation with the highest probability.
+
+* Example:
+
+  * `copilului` (“of the child”) can be:
+
+    * `copil` + `ului`
+    * `co` + `pilului`
+  * The model picks the variant that best explains the data.
+
+* **Properties**:
+
+  * Not greedy, uses a probabilistic criterion.
+  * Supports **regularization** (chooses alternative segmentations during training → more robust).
+  * Generalizes better to rare/unseen forms.
+
+---
+
+## 3. Why Unigram is Beneficial for Romanian
+
+Romanian = a **highly inflectional language** → many endings and derived forms:
+
+* `copil` → `copilul`, `copilului`, `copiilor`, `copiii`.
+* `merge` → `merg`, `mergem`, `mergeți`, `mergeam`, `mergeasem`.
 
 **BPE**:
 
--   Poate avea token separat pentru `copilului` (un singur token).
-    
--   Dar pentru `copiilor` → alt token complet.
-    
--   Rezultatul: vocabular încărcat cu forme specifice → slabă generalizare.
-    
+* Might have a separate token for `copilului` (a single token).
+* But for `copiilor` → another complete token.
+* Result: a vocabulary loaded with specific forms → weak generalization.
 
 **Unigram**:
 
--   Tinde să păstreze rădăcina `copil` + sufixele `-ul`, `-ului`, `-ilor`.
-    
--   Modelul recunoaște structura morfologică → poate înțelege mai bine flexiunile.
-    
--   Dacă întâlnește un cuvânt nou, îl poate compune din rădăcină + sufixe deja cunoscute.
-    
+* Tends to keep the root `copil` + suffixes `-ul`, `-ului`, `-ilor`.
+* The model recognizes the morphological structure → can understand inflections better.
+* If it encounters a new word, it can compose it from root + suffixes it already knows.
 
-* * *
+---
 
-4\. Avantaj practic
+### 4. Practical Advantage
 
--   **BPE** = secvențe mai scurte, dar modelul nu “învață” flexiunea → trebuie să memoreze fiecare formă.
-    
--   **Unigram** = secvențe puțin mai lungi, dar cu generalizare mai bună → modelul învață regulile morfologice implicite.
-    
+* **BPE** = shorter sequences, but the model doesn’t “learn” inflection → must memorize each form.
+* **Unigram** = slightly longer sequences, but with better generalization → the model learns the implicit morphological rules.
 
-* * *
+---
 
-## ✅ **Concluzie**:
+## ✅ **Conclusion**:
 
--   **BPE** = eficiență la nivel de tokeni (mai puțini), dar slab la morfologie.
-    
--   **Unigram** = secvențe ceva mai lungi, dar **mult mai potrivită pentru limbi flexionare** precum româna, pentru că surprinde rădăcini + afixe.
-    
+* **BPE** = efficiency at token level (fewer tokens), but weak at morphology.
+* **Unigram** = slightly longer sequences, but **much better suited for inflectional languages** like Romanian, because it captures roots + affixes.
 
-## **Alegem Unigram fiindca:**
+---
 
--   **Dacă antrenezi un model mic/mediu (<1B parametri)**:
-    
-    -   Diferența poate fi vizibilă → Unigram produce vocabular mai „morfologic”, ceea ce ajută la coerență și la generarea de forme corecte.
-        
-    -   Adică nu doar înțelege că `copilului` e valid, dar poate și să inventeze corect `copiilor`.
-        
--   **Dacă antrenezi un model foarte mare (peste 7B parametri)**:
-    
-    -   Diferența devine mai mică → modelul are suficientă capacitate încât să învețe și cu BPE.
-        
-    -   BPE oferă avantaj de viteză (mai puțini tokeni).
+## **We choose Unigram because:**
+
+* **If training a small/medium model (<1B parameters)**:
+
+  * The difference can be visible → Unigram produces a more “morphological” vocabulary, which helps with coherence and generating correct forms.
+  * Meaning it not only understands that `copilului` is valid, but can also generate correctly `copiilor`.
+
+* **If training a very large model (>7B parameters)**:
+
+  * The difference is smaller → the model has enough capacity to learn even with BPE.
+  * BPE offers a speed advantage (fewer tokens).
