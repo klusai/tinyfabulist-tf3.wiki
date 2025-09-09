@@ -11,11 +11,12 @@
 -   Easy to tune vocab size + coverage.
     
 
+
 **In short: **efficient, universal, standard**.**
 
 * * *
 
-**Code:**
+## **Unigram and BPE Code:**
 
 ```python
 import os
@@ -49,7 +50,7 @@ def train_unigram_tokenizer(output_path: str):
     print(f"- HF Unigram tokenizer JSON:   {json_out}")
 ```
 
-**SentencePiece author’s recommendation for vocabulary size (Taku Kudo, 2018)**
+## **SentencePiece author’s recommendation for vocabulary size (Taku Kudo, 2018)**
 
 -   For large corpora:
     
@@ -62,7 +63,7 @@ def train_unigram_tokenizer(output_path: str):
 
 **Our context is pretty specific, so i choose vocab\_size = 32k.**
 
-**📊 Results - Tokenization Statistics**
+## **📊 Results - Tokenization Statistics**
 
 ```
 tf3 bpe Tokenizer...
