@@ -1,0 +1,36 @@
+```python
+import re
+from datasets import load_dataset
+import os
+
+def split_sentences(text: str):
+    # Simple Romanian-friendly split
+    sentences = re.split(r'(?<=[\.\!\?])\s+', text.strip())
+    return [s for s in sentences if s]
+
+
+def gen_corpus(out_file="ds-tf2-en-ro-3m.txt", out_dir="artifacts"):
+    os.makedirs(out_dir, exist_ok=True)
+    out_file = os.path.join(out_dir, out_file)
+
+    dataset = load_dataset("klusai/ds-tf2-en-ro-3m", split="train")
+
+    with open(out_file, "w", encoding="utf-8") as f:
+        for idx, item in enumerate(dataset):
+            if idx % 1000 == 0:
+                print(f"Processed {idx} items")
+            text = item["translated_fable"].strip()
+            if text.strip():  # skip empty
+                for s in split_sentences(text):
+                    if s.strip():
+                        f.write(s.replace("\n", " ") + "\n")
+    print(f"Corpus saved to {out_file}")
+
+
+if __name__ == "__main__":
+    gen_corpus()
+```
+
+The **purpose of the code** is to take the Hugging Face dataset `klusai/ds-tf2-en-ro-3m` (which contains full translated fables in Romanian) and **convert it into a clean sentence-level text corpus file** (`artifacts/ds-tf2-en-ro-3m.txt`) that you can then use to **train a tokenizer or language model**.
+
+In short: **dataset → split into sentences + remove empty sentences → save to text file → ready for tokenizer training.**
