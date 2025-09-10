@@ -1,13 +1,44 @@
-TF3 Wiki!
+# TF3 Wiki!
 
-# Tokenizer Documentation
+Welcome to the **TF3 project wiki**, documenting tokenizer design, preprocessing, and training of the Mamba-based language model.
 
-This documentation provides a step-by-step guide to building and training a tokenizer, with a focus on Romanian text.
+---
 
-* **[Tokenizer ‐ BPE vs Unigram](https://github.com/klusai/tinyfabulist-tf3/wiki/Tokenizer-%E2%80%90-BPE-vs-Unigram)**: explains the two main strategies and why Unigram is generally better for morphologically rich languages(such as Romanian).
-* **[Tokenizer ‐ Building the Corpus](https://github.com/klusai/tinyfabulist-tf3/wiki/Tokenizer-%E2%80%90-Building-the-Corpus)**: how to prepare and clean text data for training.
-* **[Tokenizer ‐ Training](https://github.com/klusai/tinyfabulist-tf3/wiki/Tokenizer-%E2%80%90-Training)**: practical setup with SentencePiece, including vocabulary size recommendations.
+## 🎯 Motivation of tf3
 
+Why this project exists and the issues it addresses in Romanian LLM training.
 
-Together, these pages show the **full workflow**:
-👉 prepare corpus → choose strategy (BPE/Unigram) → train with SentencePiece → evaluate results.
+* 📊 [Analysis of the ds-tf2-en-ro-3m dataset (split “test”)](https://github.com/klusai/tinyfabulist-tf3/wiki/Motivation-of-tf3)
+
+---
+
+## 📖 Tokenizer Documentation
+
+Step-by-step guide to building and training a tokenizer, focused on Romanian text.
+
+* **[Tokenizer ‐ BPE vs Unigram](https://github.com/klusai/tinyfabulist-tf3/wiki/Tokenization-%E2%80%90-BPE-vs-Unigram)** — explains the two main strategies and why Unigram is generally better for morphologically rich languages (such as Romanian).
+* **[Tokenizer ‐ Building the Corpus](https://github.com/klusai/tinyfabulist-tf3/wiki/Tokenization-%E2%80%90-Building-the-Corpus)** — how to prepare and clean text data for training.
+* **[Tokenizer ‐ Training](https://github.com/klusai/tinyfabulist-tf3/wiki/Tokenization-%E2%80%90-Training)** — practical setup with SentencePiece, including vocabulary size recommendations.
+
+👉 Together, these pages show the **full workflow**: prepare corpus → choose strategy (BPE/Unigram) → train with SentencePiece → evaluate results.
+
+--- 
+
+## ⚙️ [Preprocessing](https://github.com/klusai/tinyfabulist-tf3/wiki/Preprocessing)
+
+How raw Romanian text is transformed into **2048-token training blocks**.
+
+* [Preprocessing](https://github.com/klusai/tinyfabulist-tf3/wiki/Preprocessing)
+
+---
+
+## 🏋️ [Training](https://github.com/klusai/tinyfabulist-tf3/wiki/Training)
+
+Setup for training the **50M parameter Mamba model** on \~961M tokens.
+
+* [Training](https://github.com/klusai/tinyfabulist-tf3/wiki/Training)
+
+---
+
+✨ With these sections, you can follow the full journey:
+**Motivation → Tokenizer → Preprocessing → Training**.
