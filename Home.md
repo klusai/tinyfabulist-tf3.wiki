@@ -37,6 +37,7 @@ How raw Romanian text is transformed into **2048-token training blocks**.
 Setup for training the **50M parameter Mamba model** on \~961M tokens.
 
 * [Training](https://github.com/klusai/tinyfabulist-tf3/wiki/Training)
+* [Training Data Analysis](https://github.com/klusai/tinyfabulist-tf3/wiki/Training%E2%80%90Data)
 
 ---
 
