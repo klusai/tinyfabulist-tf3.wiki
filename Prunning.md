@@ -1,6 +1,6 @@
 # **What Pruning Means in This Context**
 
-In your script, *pruning* is implemented as **ablating (disabling) parts of the network at inference time** by multiplying their outputs with a learned mask.
+In our case, *Pruning* is implemented as **ablating (disabling) parts of the network at inference time** by multiplying their outputs with a learned mask.
 This is also known as **structured pruning via masking**.
 
 The pipeline evaluates **how much of the model can be removed** while still maintaining acceptable performance (cross-entropy and perplexity).
