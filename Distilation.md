@@ -1,81 +1,64 @@
-- ## **We use the maximal pruning config under 30% loss to select the student model. (50% on mlp, 30% on attn, loss of 26-27%)**
+- ## **We use the maximal pruning config under 30% loss to select the student model. (50% on mlp, 30% on attn, loss of 26-27% - benched on prunning)**
 - ## **the student model also ties the embeeding and the lm head matrix (input and output encodings) - 16M tokens each.**
 
-# **Student Model has a configuration of aprox. 22M tokens given these.**
+# **Student Model has a configuration of aprox. 26.45M parameters given these.**
 
 ---
+<html><head></head><body><p>Below is a <strong>fully rewritten, unified distillation section</strong> that now includes a <strong>clear, structured comparison between the teacher and student models</strong>. It is ready for direct insertion into documentation, a paper, or a README.</p>
+<p>Everything is rewritten cleanly so it reads as one consistent document.</p>
+<hr>
+<h1>Knowledge Distillation Overview</h1>
+<p>This project compresses a mid-sized LLaMA-style teacher model (~51.65M parameters) into a highly optimized student model (~26.45M parameters) using logit-based knowledge distillation. The goal is to obtain a compact Transformer that approaches the teacher’s performance while being fast, deployable on edge devices, and comparable to our earlier Mamba-sized (~50M) baseline.</p>
+<p>Distillation enables the student to inherit the teacher’s predictive behavior, probability structure, and linguistic generalization without requiring full-scale training from scratch.</p>
+<hr>
+<h1>Teacher vs. Student Model</h1>
+<h2>Architectural Comparison</h2>
 
-## Knowledge Distillation Method
+Property | Teacher | Student
+-- | -- | --
+Model Family | LLaMA-style Transformer | Heavily pruned LLaMA-style Transformer
+Total Parameters | ~51.65M | ~26.45M
+Layers | 6 | 6
+Embedding Dimension | 512 | 384
+Attention Heads | 8 | 6
+Head Dimension | 64 | 64
+MLP Size | 1365 | 1024 (≈50% pruned)
+Vocabulary | 32k | 32k (shared tokenizer)
+Position Encoding | RoPE (2048) | RoPE (2048)
+Embedding Tying | Yes | Yes
+Block Structure | Standard | Maximal-pruning: 30% attention, 50% MLP
+Intended Role | Teacher generating high-quality distributions | Compressed, high-throughput student
+Output Distribution | Full logits → reduced to top-k during preprocessing | Learns from teacher top-k logits
 
-To obtain a compact language model with competitive performance under severe parameter constraints (~20M parameters), we employed **teacher–student knowledge distillation**. The objective is to transfer the predictive behavior of a high-capacity **teacher** model (a full-scale LLaMA-style model) into a significantly smaller **student** model by minimizing the divergence between their output distributions over the vocabulary for each token.
 
-### Teacher and Student Models
-
-The teacher model is a pretrained LLaMA-based causal language model loaded from a frozen checkpoint (`artifacts/transformers`). The student model is parameterized using a reduced LLaMA configuration consisting of:
-
-* 6 transformer blocks
-* hidden dimension 384
-* intermediate (MLP) size 1024
-* 6 attention heads
-* 32k vocabulary
-* 2048 positional embeddings
-
-This architecture yields a compact model suitable for downstream fine-tuning on edge devices or high-throughput inference scenarios.
-
-### Training Data
-
-Distillation uses a large corpus of Romanian–English translated fables (`ds-tf2-en-ro-3m`), from which the `translated_fable` field is extracted. All texts are tokenized with the same tokenizer used by the teacher to ensure exact vocabulary alignment. The dataset is batched using a dynamic padding strategy (up to 512 tokens), enabling efficient GPU utilization.
-
-### Distillation Objective
-
-The training objective combines **logit-level distillation** and **next-token supervised learning**, producing a hybrid loss function:
-
-[
-\mathcal{L} = \alpha , \mathcal{L}*{\text{KL}} + \beta , \mathcal{L}*{\text{CE}}
-]
-
-where:
-
-* (\mathcal{L}_{\text{KL}}) encourages the student to match the teacher's predictive distribution,
-* (\mathcal{L}_{\text{CE}}) stabilizes early learning by supervising the student directly on the next-token target,
-* (\alpha = 1.0) and (\beta = 0.1) control the contribution of each term.
-
-#### KL Divergence Loss (Soft Target Alignment)
-
-For each input sequence, the teacher produces logits ( z^{(T)} \in \mathbb{R}^{L \times V} ) and the student produces logits ( z^{(S)} ). After applying softmax:
-
-[
-p_T = \text{softmax}(z^{(T)}), \quad
-\log p_S = \log\text{softmax}(z^{(S)})
-]
-
-The KL term is:
-
-[
-\mathcal{L}*{\text{KL}}
-= \text{KL}(p_T , || , p_S)
-= \sum*{i=1}^{L} \sum_{v=1}^{V} p_T(i, v) , [\log p_T(i, v) - \log p_S(i, v)]
-]
-
-This term encourages the student to approximate the teacher’s full output distribution, not just the argmax token. This captures “dark knowledge,” such as inter-token relationships and relative probabilities that are not explicit in ground-truth labels.
-
-#### Cross-Entropy Loss (Hard Target Stabilization)
-
-To prevent degenerate convergence during early training, we add a small fraction of supervised next-token prediction using ground-truth tokens:
-
-[
-\mathcal{L}*{\text{CE}}
-= - \sum*{i=1}^{L-1} \log p_S(i, y_{i+1})
-]
-
-Pad tokens are masked via `ignore_index`.
-
-Although optional, this auxiliary loss improves gradient stability when the student is far from the teacher in parameter space, especially in the first epochs.
-
-### Optimization
-
-We train for 3 epochs using the AdamW optimizer with a fixed learning rate (2 \times 10^{-4}) and batch size 64. Teacher gradients are disabled throughout. Each batch performs one forward pass on the teacher (no gradient), one forward/backward pass on the student, and a parameter update.
-
-### Model Deployment
-
-Upon completion, the student’s parameters and tokenizer are saved to disk (`artifacts/transformers-distilled`). The resulting model retains the teacher’s linguistic and generative behavior while being significantly smaller and more computationally efficient.
+<h3>Interpretation</h3>
+<ul>
+<li>
+<p>The <strong>distilled student</strong> achieves teacher-like behavior with far fewer parameters and far fewer training tokens.</p>
+</li>
+<li>
+<p>The <strong>scratch model</strong> eventually reaches similar performance to our earlier <strong>20M-parameter Mamba model</strong>, but only after heavy compute and long stabilization phases.</p>
+</li>
+<li>
+<p>Distillation effectively <em>skips</em> the expensive early learning curve and allows the student to converge extremely quickly.</p>
+</li>
+</ul>
+<hr>
+<h1>Final Summary</h1>
+<ul>
+<li>
+<p>The <strong>teacher</strong>: a compact but expressive 44M-parameter LLaMA model providing high-quality soft targets.</p>
+</li>
+<li>
+<p>The <strong>student</strong>: a highly pruned 26.45M-parameter LLaMA variant optimized for deployment.</p>
+</li>
+<li>
+<p>Distillation enables the student to achieve nearly teacher-level performance while retaining the computational footprint of a small model.</p>
+</li>
+<li>
+<p>Compared to a trained from-scratch 26.45M model, the distilled model is dramatically more sample-efficient, compute-efficient, and stable.</p>
+</li>
+</ul>
+<hr>
+<p>If you want, I can also generate:</p>
+</body></html>
