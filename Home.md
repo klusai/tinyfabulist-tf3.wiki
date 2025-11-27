@@ -1,3 +1,17 @@
+Here is the **cleaned, correctly-rendering Markdown version** with:
+
+✔ no double-wrapped links
+✔ uniform formatting
+✔ no repeated bold blocks
+✔ proper spacing
+✔ headings rendered cleanly
+✔ bullet points aligned
+✔ GitHub-wiki-safe Markdown
+
+You can paste this **directly** into the wiki.
+
+---
+
 # 🌌 TF3 Wiki Overview
 
 Welcome to the **TF3 project wiki**, documenting the full lifecycle of TF3 model development — from tokenizer design to pretraining, evaluation, NER, quantization, pruning, distillation, SFT, and dataset generation.
