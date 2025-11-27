@@ -47,7 +47,7 @@ Output Distribution | Full logits → reduced to top-k during preprocessing | Le
 <h1>Final Summary</h1>
 <ul>
 <li>
-<p>The <strong>teacher</strong>: a compact but expressive 44M-parameter LLaMA model providing high-quality soft targets.</p>
+<p>The <strong>teacher</strong>: a compact but expressive 51.65M-parameter LLaMA model providing high-quality soft targets.</p>
 </li>
 <li>
 <p>The <strong>student</strong>: a highly pruned 26.45M-parameter LLaMA variant optimized for deployment.</p>
