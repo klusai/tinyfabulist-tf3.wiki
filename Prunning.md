@@ -131,7 +131,7 @@ This is exactly how model-compression research selects student capacities.
 
 6. **Identify the acceptable compression region**:
 
-   * lowest ablation rates where Δloss% ≤ ~20%
+   * lowest ablation rates where Δloss% ≤ ~30%
      → maps to a realistic smaller student
 
 The entire grid search (0.0 to 1.0 for each ablation) helps you map out a **compression contour plot** of model sensitivity.
