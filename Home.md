@@ -183,6 +183,9 @@ from tokenizer design to pretraining, evaluation, NER, quantization, pruning, di
   <li>
     <a href="https://github.com/klusai/tinyfabulist-tf3/wiki/SFT"><strong>SFT</strong></a>
   </li>
+  <li>
+    <a href="https://github.com/klusai/tinyfabulist-tf3/wiki/SFT-%E2%80%90-K-means-Clustering">K means Clustering (for data selection)</a>
+  </li>
 </ul>
 
 <hr>
